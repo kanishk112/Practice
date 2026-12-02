@@ -1,0 +1,136 @@
+<mxfile host="65bd71144e">
+    <diagram id="libMgmtLldPage1" name="Page-1">
+        <mxGraphModel dx="2276" dy="2244" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="2" value="&lt;br&gt;Functional&amp;nbsp;Requirements&amp;nbsp; :&lt;br&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;1. Librarians can add, update, and remove books and physical book copies (BookItem) in the catalog.&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;2. Members and librarians can search books by title, author, ISBN, or category.&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;3. Members can borrow (checkout) an available book copy up to a configured max borrow limit.&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;4. Members can return a borrowed book copy; overdue returns incur a late fine.&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;5. Members can reserve a book when all copies are loaned and get notified when available.&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;6. Track active loans (BookLending), rack locations, and member account status.&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Non - FRs :&amp;nbsp;&lt;br&gt;&lt;span style=&quot;&quot;&gt;&#9;&lt;/span&gt;1. Thread safety &amp;amp; concurrency (prevent double-checkout of the same BookItem)&lt;br&gt;&lt;span style=&quot;&quot;&gt;&#9;&lt;/span&gt;2. Extensible search criteria &amp;amp; fine calculation rules&lt;br&gt;&lt;span style=&quot;&quot;&gt;&#9;&lt;/span&gt;3. Extensible notification channels (Email, SMS) for holds and due reminders&lt;br&gt;&lt;span style=&quot;&quot;&gt;&#9;&lt;/span&gt;4. Clean separation between catalog, lending, membership, and fine calculation&lt;br&gt;&lt;br&gt;&lt;br&gt;Core classes and Responsibilities :&lt;br&gt;1. LibraryManager - Singleton / Facade coordinating catalog, search, checkout, return, and reservations&lt;br&gt;2. Catalog - Manages Book metadata and physical BookItem copies with indexed lookup&lt;br&gt;3. Book &amp;amp; BookItem - Book metadata (ISBN, title, author) and physical copy (barcode, rack, BookStatus)&lt;br&gt;4. Account, Member, Librarian - Base user account and role-specific capabilities / borrow limits&lt;br&gt;5. BookLending - Tracks active and historical loan records (issuedDate, dueDate, returnDate)&lt;br&gt;6. BookReservation - Tracks hold queue entries for unavailable books (WAITING, COMPLETED, CANCELLED)&lt;br&gt;7. SearchStrategy - Interface for pluggable search filters (SearchByTitle, SearchByAuthor)&lt;br&gt;8. FineStrategy - Interface for overdue fine calculation (TieredFineStrategy)&lt;br&gt;9. NotificationService - Interface for notifying waiting members when reserved books are returned&lt;br&gt;&lt;br&gt;Design Pattern :&lt;br&gt;1. Strategy - SearchStrategy (Title, Author, ISBN), FineStrategy (Flat, Tiered)&lt;br&gt;2. Observer / Strategy - NotificationService for reservation availability alerts&lt;br&gt;3. Singleton / Facade - LibraryManager&lt;br&gt;&lt;br&gt;Class Diagram :&amp;nbsp;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;" parent="1" vertex="1">
+                    <mxGeometry x="10" y="-170" width="780" height="580" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" value="LibraryManager" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="460" y="630" width="360" height="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="4" value="- Catalog catalog&#10;- Map&lt;String, Member&gt; members&#10;- Map&lt;String, BookLending&gt; activeLoans&#10;- Map&lt;String, Queue&lt;BookReservation&gt;&gt; reservations&#10;- FineStrategy fineStrategy&#10;- NotificationService notifier&#10;&#10;+ addBookItem(Book, BookItem) : void&#10;+ searchBooks(SearchStrategy, String) : List&lt;Book&gt;&#10;+ checkoutBook(String memberId, String barcode) : BookLending&#10;+ returnBook(String memberId, String barcode) : double&#10;+ reserveBook(String memberId, String isbn) : BookReservation" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="3" vertex="1">
+                    <mxGeometry y="30" width="360" height="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" value="Catalog" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="650" width="290" height="180" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="- Map&lt;String, Book&gt; booksByIsbn&#10;- Map&lt;String, List&lt;BookItem&gt;&gt; itemsByIsbn&#10;- Map&lt;String, BookItem&gt; itemsByBarcode&#10;&#10;+ addBookItem(Book, BookItem) : void&#10;+ removeBookItem(String barcode) : boolean&#10;+ getBookItem(String barcode) : Optional&lt;BookItem&gt;&#10;+ search(SearchStrategy, String) : List&lt;Book&gt;" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="5" vertex="1">
+                    <mxGeometry y="30" width="290" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" value="Account" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="1250" y="680" width="220" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" value="# String accountId&#10;# String name&#10;# String email&#10;# AccountStatus status&#10;&#10;+ resetPassword(String) : void" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="7" vertex="1">
+                    <mxGeometry y="30" width="220" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="11" value="BookItem" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="1100" width="210" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" value="- String barcode&#10;- String isbn&#10;- String rackLocation&#10;- BookStatus status&#10;&#10;+ checkout() : boolean&#10;+ returnItem() : void" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="11" vertex="1">
+                    <mxGeometry y="30" width="210" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="13" value="BookLending" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="860" y="950" width="220" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" value="- String loanId&#10;- String barcode&#10;- String memberId&#10;- LocalDate issuedDate&#10;- LocalDate dueDate&#10;- LocalDate returnDate&#10;&#10;+ getOverdueDays(LocalDate) : long" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="13" vertex="1">
+                    <mxGeometry y="30" width="220" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="15" value="BookReservation" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="535" y="950" width="220" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="16" value="- String reservationId&#10;- String isbn&#10;- String memberId&#10;- LocalDateTime createdAt&#10;- ReservationStatus status&#10;&#10;+ updateStatus(ReservationStatus) : void" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="15" vertex="1">
+                    <mxGeometry y="30" width="220" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="17" value="Member" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="940" y="670" width="210" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="18" value="- int totalBooksCheckedOut&#10;- int maxBorrowLimit&#10;&#10;+ canBorrow() : boolean&#10;+ incrementCheckedOut() : void&#10;+ decrementCheckedOut() : void" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="17" vertex="1">
+                    <mxGeometry y="30" width="210" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" value="&lt;&lt;Enum&gt;&gt;&#10;BookStatus" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="105" y="1300" width="180" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" value="AVAILABLE,&#10;LOANED,&#10;RESERVED,&#10;LOST" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="21" vertex="1">
+                    <mxGeometry y="40" width="180" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="23" value="&lt;&lt;Enum&gt;&gt;&#10;ReservationStatus" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="550" y="1160" width="180" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="24" value="WAITING,&#10;COMPLETED,&#10;CANCELLED" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="23" vertex="1">
+                    <mxGeometry y="40" width="180" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="27" value="&lt;&lt;Interface&gt;&gt;&#10;SearchStrategy" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="-360" y="680" width="280" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="28" value="+ search(Collection&lt;Book&gt;, String) : List&lt;Book&gt;" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="27" vertex="1">
+                    <mxGeometry y="40" width="280" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="33" value="SearchByTitle" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="-500" y="840" width="230" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="34" value="+ search(books, query) : List&lt;Book&gt;" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="33" vertex="1">
+                    <mxGeometry y="30" width="230" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="35" value="SearchByAuthor" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="-220" y="840" width="220" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="36" value="+ search(books, query) : List&lt;Book&gt;" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="35" vertex="1">
+                    <mxGeometry y="30" width="220" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="50" style="edgeStyle=none;html=1;" parent="1" source="3" target="5" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="51" style="edgeStyle=none;html=1;" parent="1" source="3" target="13" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="52" style="edgeStyle=none;html=1;" parent="1" source="3" target="15" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="53" style="edgeStyle=none;html=1;" parent="1" source="3" target="17" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="56" style="edgeStyle=none;html=1;" parent="1" source="5" target="9" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="57" style="edgeStyle=none;html=1;startArrow=none;" parent="1" source="9" target="11" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="58" style="edgeStyle=none;html=1;" parent="1" source="5" target="27" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="59" style="edgeStyle=none;html=1;" parent="1" source="11" target="9" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="60" style="edgeStyle=none;html=1;" parent="1" source="11" target="21" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="61" style="edgeStyle=none;html=1;" parent="1" source="15" target="23" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="62" style="edgeStyle=none;html=1;" parent="1" source="17" target="7" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="65" style="edgeStyle=none;html=1;dashed=1;" parent="1" source="33" target="27" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="66" style="edgeStyle=none;html=1;dashed=1;" parent="1" source="35" target="27" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="70" value="" style="edgeStyle=none;html=1;endArrow=none;" edge="1" parent="1" source="5" target="9">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="200.34883720930247" y="830" as="sourcePoint"/>
+                        <mxPoint x="158.0232558139537" y="1090" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="9" value="Book" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="90" y="910" width="210" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="10" value="- String isbn&#10;- String title&#10;- String author&#10;- String category&#10;- int publicationYear" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" parent="9" vertex="1">
+                    <mxGeometry y="30" width="210" height="110" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

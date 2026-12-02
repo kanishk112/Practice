@@ -1,0 +1,151 @@
+<mxfile host="65bd71144e">
+    <diagram id="cUnQP001lBW0WhpefnZT" name="Page-1">
+        <mxGraphModel dx="1830" dy="1204" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="2" value="&lt;br&gt;Functional&amp;nbsp;Requirements&amp;nbsp; :&lt;br&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;1. User can submit a long URL and receive a unique short URL.&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;2. User can access and redirect to the original URL using the short URL.&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;3. User can optionally choose a custom alias for a short URL.&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;4. Short URLs support configurable TTL (expiration time); expired URLs cannot be resolved.&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;5. Validate input long URLs and reject invalid, expired, or non-existing short URLs.&lt;br&gt;&lt;/span&gt;&lt;span style=&quot;background-color: initial;&quot;&gt;6. Support deleting a short URL and tracking basic click analytics (hit count).&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Non - FRs :&amp;nbsp;&lt;br&gt;&lt;span style=&quot;&quot;&gt;&#9;&lt;/span&gt;1. Thread safety &amp;amp; concurrency under parallel requests&lt;br&gt;&lt;span style=&quot;&quot;&gt;&#9;&lt;/span&gt;2. Low-latency redirects via in-memory LRU cache with TTL&lt;br&gt;&lt;span style=&quot;&quot;&gt;&#9;&lt;/span&gt;3. Extensible short code generation strategies&lt;br&gt;&lt;span style=&quot;&quot;&gt;&#9;&lt;/span&gt;4. Authentication, custom domains, and detailed analytics (extensibility)&lt;br&gt;&lt;br&gt;&lt;br&gt;Core classes and Responsibilities :&lt;br&gt;1. UrlShortenerManager - Entry point / facade handling shorten, redirect, and delete requests&lt;br&gt;2. UrlShortenerService - Core shortening, URL validation, TTL expiration check, and cache-aside lookup&lt;br&gt;3. UrlMapping - Entity storing shortCode, originalUrl, userId, createdAt, expiresAt, and clickCount&lt;br&gt;4. ShortCodeGenerator - Interface for generating unique short codes (Base62 / Hash)&lt;br&gt;5. UrlRepository - Persistence interface for storing and querying UrlMapping records&lt;br&gt;6. CacheService - Interface for fast lookup of active mappings with LRU eviction and TTL&lt;br&gt;7. User &amp;amp; UserRepository - User entity and repository for ownership tracking&lt;br&gt;8. DTOs - ShortenUrlRequest, ShortenUrlResponse, and RedirectResponse&lt;br&gt;&lt;br&gt;Design Pattern :&lt;br&gt;1. Strategy - ShortCodeGenerator (Base62CounterGenerator, HashBasedGenerator), CacheService (LRUCacheService)&lt;br&gt;2. Repository - UrlRepository, UserRepository&lt;br&gt;3. Facade / Singleton - UrlShortenerManager&lt;br&gt;&lt;br&gt;Class Diagram :&amp;nbsp;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+                    <mxGeometry x="90" y="40" width="760" height="520" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" value="UrlShortenerManager" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="330" y="600" width="320" height="175" as="geometry"/>
+                </mxCell>
+                <mxCell id="4" value="- UrlShortenerService urlService&#10;- UserRepository userRepo&#10;&#10;+ shortenUrl(ShortenUrlRequest) : ShortenUrlResponse&#10;+ redirect(String shortCode) : RedirectResponse&#10;+ deleteUrl(String shortCode, UUID userId) : boolean" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="3">
+                    <mxGeometry y="30" width="320" height="145" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" value="ShortenUrlRequest" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="-30" y="622.5" width="200" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="- String originalUrl&#10;- String customAlias&#10;- Long ttlSeconds&#10;- UUID userId" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="5">
+                    <mxGeometry y="30" width="200" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" value="ShortenUrlResponse" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" parent="1" vertex="1">
+                    <mxGeometry x="740" y="600" width="200" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" value="- String shortUrl&#10;- String shortCode&#10;- LocalDateTime expiresAt" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="7">
+                    <mxGeometry y="30" width="200" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="9" value="RedirectResponse" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="750" y="740" width="200" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="10" value="- String originalUrl&#10;- int statusCode" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="9">
+                    <mxGeometry y="30" width="200" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="11" value="User" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="-30" y="1020" width="200" height="160" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" value="- UUID userId&#10;- String name&#10;- String email&#10;- List&lt;String&gt; shortCodes&#10;&#10;+ addShortCode(String)&#10;+ removeShortCode(String)" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="11">
+                    <mxGeometry y="30" width="200" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="13" value="&lt;&lt;Interface&gt;&gt;&#10;UserRepository" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="-30" y="810" width="200" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="14" value="+ save(User) : void&#10;+ findById(UUID) : Optional&lt;User&gt;&#10;+ exists(UUID) : boolean" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="13">
+                    <mxGeometry y="40" width="200" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="15" value="UrlShortenerService" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="345" y="870" width="290" height="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="16" value="- UrlRepository urlRepo&#10;- ShortCodeGenerator codeGenerator&#10;- CacheService&lt;String, UrlMapping&gt; cache&#10;- String baseDomain&#10;&#10;+ shorten(ogUrl, alias, ttl, userId) : UrlMapping&#10;+ resolve(String shortCode) : String&#10;+ delete(String shortCode, UUID userId) : boolean&#10;- isValidUrl(String url) : boolean" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="15">
+                    <mxGeometry y="30" width="290" height="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="17" value="UrlMapping" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="750" y="880" width="230" height="200" as="geometry"/>
+                </mxCell>
+                <mxCell id="18" value="- String shortCode&#10;- String originalUrl&#10;- UUID userId&#10;- LocalDateTime createdAt&#10;- LocalDateTime expiresAt&#10;- AtomicLong clickCount&#10;&#10;+ isExpired() : boolean&#10;+ incrementClicks() : void" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="17">
+                    <mxGeometry y="30" width="230" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="19" value="&lt;&lt;Interface&gt;&gt;&#10;ShortCodeGenerator" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="-50" y="1240" width="220" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="20" value="+ generate(String originalUrl) : String" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="19">
+                    <mxGeometry y="40" width="220" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" value="&lt;&lt;Interface&gt;&gt;&#10;UrlRepository" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="347.5" y="1160" width="285" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" value="+ save(UrlMapping) : void&#10;+ findByShortCode(String) : Optional&lt;UrlMapping&gt;&#10;+ existsByShortCode(String) : boolean&#10;+ deleteByShortCode(String) : void" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="21">
+                    <mxGeometry y="40" width="285" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="23" value="&lt;&lt;Interface&gt;&gt;&#10;CacheService&lt;K, V&gt;" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="750" y="1150" width="230" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="24" value="+ get(K key) : Optional&lt;V&gt;&#10;+ put(K key, V val, long ttlSec) : void&#10;+ evict(K key) : void&#10;+ size() : int" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="23">
+                    <mxGeometry y="40" width="230" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="25" value="Base62CounterGenerator" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="-220" y="1400" width="210" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="26" value="- AtomicLong counter&#10;- String CHARS&#10;&#10;+ generate(String originalUrl) : String&#10;- encodeBase62(long id) : String" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="25">
+                    <mxGeometry y="30" width="210" height="100" as="geometry"/>
+                </mxCell>
+                <mxCell id="27" value="HashBasedGenerator" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="100" y="1400" width="200" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="28" value="- int codeLength&#10;&#10;+ generate(String originalUrl) : String" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="27">
+                    <mxGeometry y="30" width="200" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="29" value="InMemoryUrlRepository" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="350" y="1380" width="280" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="30" value="- ConcurrentHashMap&lt;String, UrlMapping&gt; store&#10;&#10;+ save(UrlMapping) : void&#10;+ findByShortCode(String) : Optional&lt;UrlMapping&gt;&#10;+ existsByShortCode(String) : boolean&#10;+ deleteByShortCode(String) : void" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="29">
+                    <mxGeometry y="30" width="280" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="31" value="LRUCacheService&lt;K, V&gt;" style="swimlane;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;rounded=1;fontSize=14;fontStyle=0;strokeWidth=2;resizeParent=0;resizeLast=1;shadow=0;dashed=0;align=center;" vertex="1" parent="1">
+                    <mxGeometry x="745" y="1360" width="240" height="170" as="geometry"/>
+                </mxCell>
+                <mxCell id="32" value="- int capacity&#10;- Map&lt;K, Node&lt;K, V&gt;&gt; map&#10;- Node&lt;K, V&gt; head, tail&#10;- ReentrantReadWriteLock lock&#10;&#10;+ get(K key) : Optional&lt;V&gt;&#10;+ put(K key, V val, long ttlSec) : void&#10;+ evict(K key) : void" style="align=left;strokeColor=none;fillColor=none;spacingLeft=4;fontSize=12;verticalAlign=top;resizable=0;rotatable=0;part=1;" vertex="1" parent="31">
+                    <mxGeometry y="30" width="240" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="40" style="edgeStyle=none;html=1;" edge="1" parent="1" source="3" target="5">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="41" style="edgeStyle=none;html=1;" edge="1" parent="1" source="3" target="7">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="42" style="edgeStyle=none;html=1;" edge="1" parent="1" source="3" target="9">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="43" style="edgeStyle=none;html=1;" edge="1" parent="1" source="3" target="15">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="44" style="edgeStyle=none;html=1;" edge="1" parent="1" source="3" target="13">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="45" style="edgeStyle=none;html=1;" edge="1" parent="1" source="13" target="11">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="46" style="edgeStyle=none;html=1;" edge="1" parent="1" source="15" target="19">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="47" style="edgeStyle=none;html=1;" edge="1" parent="1" source="15" target="21">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="48" style="edgeStyle=none;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;" edge="1" parent="1" source="22" target="23">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="49" style="edgeStyle=none;html=1;" edge="1" parent="1" source="15" target="17">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="50" style="edgeStyle=none;html=1;" edge="1" parent="1" source="21" target="17">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="51" style="edgeStyle=none;html=1;" edge="1" parent="1" source="23" target="17">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="52" style="edgeStyle=none;html=1;dashed=1;" edge="1" parent="1" source="25" target="19">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="53" style="edgeStyle=none;html=1;dashed=1;" edge="1" parent="1" source="27" target="19">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="54" style="edgeStyle=none;html=1;dashed=1;" edge="1" parent="1" source="29" target="21">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="55" style="edgeStyle=none;html=1;dashed=1;" edge="1" parent="1" source="31" target="23">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
